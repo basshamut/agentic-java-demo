@@ -1,0 +1,336 @@
+AI Agents Bootcamp
+Published by [O'Reilly Media, Inc.](https://www.oreilly.com/publisher/oreilly-media-inc/)
+
+Intermediate
+Designing and deploying enterprise agentic systems
+
+[Is this live event for you?](https://www.oreilly.com/live-events/ai-agents-bootcamp/0642572305864/#thisLiveEventIsForYouIf)
+[Schedule](https://www.oreilly.com/live-events/ai-agents-bootcamp/0642572305864/#liveEventSchedule)
+What you’ll learn and how you can apply it
+Learn the core mental models for agent design and how they map to frameworks such as LangGraph and CrewAI
+Use LangGraph to build single-agent and multi-agent systems with typed states, tool use, memory, and conditional decision loops
+Understand and apply collaboration and communication patterns in multi-agent systems
+Learn how to transform unstructured, semi structured, and multimodal inputs into agent-ready structured data using schema-based prompting, Pydantic validation, and MCP-driven communication patterns
+Select appropriate model types and agent roles for planning, retrieval, tool use, and fast intra-agent communication
+Design memory and context strategies that support both individual agent reasoning and group-level coordination
+Apply guardrails, secure tool execution environments, and design threat-aware workflows
+Course description
+In this two-day bootcamp, Nicole Koenigstein shares a clear, four-phase strategy for agent design: build a simple, stateful agent with basic tools; add intelligence with structured reasoning and human-in-the-loop safeguards; scale up to multi-agent systems using supervisor, hierarchical, or swarm setups; and apply production pillars such as optimization, context strategy, model architecture, monitoring, and cybersecurity.
+
+As you go through the phases and perform the exercises, you’ll begin to think like an agent designer, build your own multi-agent system, and acquire a repeatable approach to breaking down new problems into clear, well-structured agent and multi-agent designs.
+
+This live event is for you because...
+You’re a machine learning engineer, software engineer, or technical architect who wants to design more reliable and interpretable agentic systems.
+You want to understand how to map complex tasks to agent workflows and how to use frameworks such as LangGraph.
+You’re building or planning to build multi-agent systems and want a clear understanding of collaboration and communication patterns.
+You want to improve the stability, performance, and maintainability of your existing agent pipelines.
+You need practical guidance on model selection, memory design, and workflow coordination for real-world applications.
+You’re preparing to deploy agents in production and want to ensure they behave predictably and are easy to debug, monitor, and test.
+Prerequisites
+A Python 3.12 environment set up on your computer (best in Google Colab)
+Dependencies from GitHub repository installed (link to come)
+An API key for OpenAI and for Novita AI (https://novita.ai/) or Nebius (https://nebius.com/) to use open source models
+A basic understanding of how LLMs work at a conceptual level
+Experience interacting with LLMs through an API and working with model parameters, prompts, and responses
+Intermediate Python programming skills, including writing functions, using classes, and working with common libraries
+Basic familiarity with JSON and common developer tools like Docker or yaml
+Recommended preparation:
+Read [Transformers in Action](https://www.oreilly.com/library/view/transformers-in-action/9781633437883/) (if unfamiliar with LLMs)
+Recommended follow-up:
+Read [AI Agents: The Definitive Guide](https://learning.oreilly.com/library/view/ai-agents-the/0642572247775/) (book)
+Read [Transformers: The Definitive Guide](https://learning.oreilly.com/library/view/transformers-the-definitive/9781098167004/) (book)
+Schedule
+The time frames are only estimates and may vary according to how the class is progressing.
+
+DAY 1: Foundations of Agent Design and Multi-Agent Collaboration
+Foundations of agent design and task decomposition (60 minutes)
+Presentation: State machines, structured state transitions, and how to translate real-world tasks into agent workflows using LangGraph
+Demo: Transforming a stateless LLM into a stateful agent with basic tool use
+Hands-on exercise: Decompose a given small task and implement it as a LangGraph workflow with state and one tool
+Q&A
+Break
+Making the agent smarter (60 minutes)
+Presentation: Adding intelligence and optimization at test time using structured reasoning patterns such as chain of thought and ReAct
+Demo: Implementing chain of thought and ReAct for an agent from scratch
+Hands-on exercise: Compare a simple single agent to a planner; judge setup and observe how structured reasoning and test-time compute affect the quality of the outcome
+Q&A
+Adding human oversight to your system (60 minutes)
+Presentation: How much autonomy agents have in practice; implementing safeguards with human-in-the-loop patterns
+Demo: Adding human-in-the-loop checkpoints in LangGraph to approve or reject actions, edit graph state, and request additional human input before sensitive steps
+Hands-on exercise: Insert a human-in-the-loop gate into your own agent workflow
+Q&A
+Break
+From single agents to multi-agent systems (60 minutes)
+Presentation: Scaling from a single, tool-using agent to a multi-agent system using collaboration patterns; when to apply each
+Demo: Building a supervisor-based multi-agent system in LangGraph where a coordinator agent delegates tasks to specialist agents
+Hands-on exercise: Turn your existing agent into a two-agent workflow and test how responsibilities and handoffs change system behavior
+Q&A
+Break
+Communication patterns in multi-agent systems (60 minutes)
+Presentation: How multi-agent systems coordinate through message passing, shared memory access patterns, and event-driven communication; when to choose each method; how communication shapes collaboration patterns, latency, handoff reliability, and system throughput
+Demo: How different multi-agent collaboration patterns work together with communication patterns; which ones to combine for which use case
+Hands-on exercise: Exchange a communication pattern in a predefined MAS and observe how it affects agent coordination and communication
+Q&A
+DAY 2: Production-Ready Multi-Agent Systems
+From unstructured and multimodal inputs to structured agent-ready data (60 minutes)
+Presentation: Optimizing agents for structured, unstructured, and multimodal data; aligning their outputs through schema-based prompting with Pydantic validation; enabling stable multi-agent communication using the Model Context Protocol (MCP)
+Demo: Transforming unstructured data retrieved from an MCP server into agent-digestible structured data
+Hands-on exercise: Take a free-form task description and define a minimal schema, configuration, and prompt so that an agent can consistently turn it into structured data for a downstream tool or coding workflow
+Q&A
+Break
+Memory design and shared context strategies (60 minutes)
+Presentation: How episodic memory preserves task-level context; how procedural memory enables routines that can be reused across tasks; capturing higher-level reasoning patterns through long-term memory structures; determining what information should be stored, when memory should be updated, and how retrieval shapes subsequent decisions; checkpointing as a mechanism for preserving state
+Demo: A LangGraph workflow that maintains episodic and procedural memory and uses checkpoints; how memory is read and written during execution; how time travel allows stepping back to an earlier state to inspect the reasoning path
+Hands-on exercise: Extend your agent by adding a simple episodic memory that stores each tool result and a procedural memory entry that records a small reusable routine
+Q&A
+Break
+Choosing the right models and architectural patterns for agent reasoning (60 minutes)
+Presentation: How architectural decisions shape the capability, speed, and stability of an agentic system; comparing planner executor setups, supervisor based coordination, and unified agent designs; assigning models to roles based on their strengths; when to use thinking or no thinking inference modes; KV cache behavior; context engineering, and the need for stable prefixes when designing long running workflows
+Demo: Comparing two LangGraph architectures, one using a planner with a thinking mode enabled and one using a unified agent with no thinking mode
+Hands-on exercise: Modify a predefined workflow by switching the planning component between thinking and no thinking modes and observe the change in latency and decision quality; run the same workflow with a dense model and a smaller MoE model to compare behavior
+Q&A
+Break
+Observability, monitoring, and benchmarking (60 minutes)
+Presentation: Observing, measuring, and evaluating agent behavior in production; building task-specific benchmarks for multi-agent systems
+Demo: Monitoring and evaluating an agent workflow with monitoring hooks, logging, and a custom evaluation loop
+Hands-on exercise: Add tracking to your workflow with one simple logging function that prints each state transition; run the workflow twice with small changes in the input and compare the differences in the logged steps to evaluate stability
+Q&A
+Break
+Security, guardrails, and secure execution environments (50 minutes)
+Presentation: The agentic threat landscape (reasoning manipulation, memory poisoning, tool misuse, communication corruption), safeguarding coding agents
+Demo: Securing an agentic workflow using OmegaConf-driven security policies, Pydantic schema validation, MCP tool governance, and PRP-based coding constraints
+Group discussion: Review a small predefined scenario involving an unsafe or ambiguous agent action and discuss where the vulnerabilities lie, what should be validated, and what mitigation strategy is most appropriate
+Wrap-up and Q&A (10 minutes)
+
+Me parece un buen temario, pero demasiado ambicioso para dos días. Sirve para tener un mapa completo y práctico del diseño de agentes, no para salir sabiendo desplegarlos en una empresa.
+
+Lo bueno
+
+La progresión es lógica: un agente simple, luego razonamiento y supervisión humana, después multiagente y por último producción.
+Incluye temas que muchos cursos introductorios dejan de lado, como memoria, checkpoints, seguridad, KV cache y elección de modelos según el rol.
+Cada bloque combina teoría, demo y ejercicio, y vas construyendo sobre tu propio agente.
+
+Lo que me genera dudas
+
+Son unas 5 horas de contenido por día, con bloques de unos 60 minutos para presentación, demo, ejercicio y preguntas. Calculo que cada ejercicio tendrá apenas 15 o 20 minutos.
+La evaluación parece floja para algo orientado a producción. El ejercicio consiste en imprimir las transiciones de estado y comparar dos ejecuciones, lo cual no basta para medir estabilidad.
+El subtítulo habla de desplegar sistemas empresariales, pero en la agenda no veo despliegue, escalado, control de costes ni CI/CD.
+Menciona CrewAI en los objetivos, pero el programa se centra en LangGraph.
+
+¿Para quién vale la pena? Para alguien que ya programa bien en Python y ha usado APIs de LLM, pero todavía no ha diseñado agentes de forma estructurada. Si ya tienes agentes en producción con LangGraph, gran parte del primer día te sonará, y si estás empezando con Python, probablemente te pierdas.
+
+Antes de apuntarte, comprueba el precio (quizá esté incluido si tienes suscripción a O'Reilly), si queda grabado y cuánto gastarás en las API. Prepara también el entorno con antelación; el enlace al repositorio aún figura como pendiente.
+
+¿Qué experiencia tienes y qué te gustaría poder hacer al terminar? Con eso te digo si te encaja.
+
+En el vídeo [Crea tu propio equipo de Agentes de IA con Claude Code, OpenCode y Codex](http://www.youtube.com/watch?v=0hsbPBLgMKQ) de MoureDev by Brais Moure, se imparte un curso práctico de casi dos horas sobre cómo diseñar, configurar y c
+Pegado · 37 líneas
+
+Vale, hice un curso con un video de youtube sobre agentes con este contenido. Consideras que cubren mas o menos lo mismo?
+
+No, se solapan en los conceptos básicos, pero enseñan cosas distintas. El vídeo te enseña a usar un equipo de agentes para programar; el bootcamp, a construir sistemas de agentes con código (Python y LangGraph).
+
+Tema	Vídeo	Bootcamp
+Contexto y subagentes	Sí	Sí
+Orquestador / supervisor	Sí	Sí, además de otras arquitecturas
+Permisos y guardrails	Sí (settings, hooks)	Sí, con más amenazas
+Elección de modelos	Básico	Más a fondo
+Supervisión humana	Poco o nada explícito	Sí
+Estado, memoria y checkpoints	No	Sí
+Comunicación entre agentes	Delegación simple	Varios patrones
+Datos estructurados y MCP	No	Sí
+Observabilidad y evaluación	Solo tests del código	Sí, aunque básico
+Claude Code, OpenCode, Codex, worktrees	Sí	No aparecen en la agenda
+
+Como estimación a ojo, el vídeo cubre una cuarta parte o un tercio del bootcamp, sobre todo a nivel conceptual. Ya conoces ideas como orquestación, contexto limpio y permisos mínimos, así que partes con ventaja.
+
+Si quieres programar mejor con agentes, el bootcamp no es prioritario. Te aportará más aplicar lo del vídeo en un proyecto real.
+Si quieres crear productos o sistemas con agentes dentro (un asistente para una empresa, un flujo que procese documentos), el bootcamp sí añade bastante.
+
+Me baso en el resumen del vídeo, no en el vídeo completo. ¿Cuál de esos dos objetivos se parece más al tuyo?
+
+aiagentsbootcampdayone11796908020657
+
+Este es un repositorio sacado del bootcamp https://github.com/Nicolepcx/ORM_AI_Agents_Bootcamp/tree/main
+
+Voy a revisar el PDF del primer día y el repositorio.
+
+Es un material serio y refuerza mi opinión anterior: va bastante más allá del vídeo que hiciste. El repositorio me parece lo más valioso.
+
+Diapositivas del día 1
+
+Explican muy bien los agentes como máquinas de estados, la supervisión humana (aprobar, editar o rechazar) y cuándo usar cada patrón de colaboración y comunicación, con pros y contras.
+Son sobre todo conceptuales. La práctica está en los notebooks.
+Hay un error: la diapositiva 133, el ejemplo de coordinación por eventos, repite el de paso de mensajes (125). Para eventos, mira mejor las diapositivas 136 y 137.
+
+Repositorio
+
+Tiene demos y ejercicios de los dos días, con enlaces para abrirlos en Colab.
+Incluye temas que yo veía flojos en el temario: hay notebooks de evaluación con Langfuse y LangSmith, bastante más que imprimir transiciones.
+En una búsqueda no encontré CrewAI en los notebooks, aunque figura en los objetivos.
+Incluye una app en Streamlit con los ejercicios guiados, pistas y soluciones. Funciona con una clave de OpenRouter, y en local puedes arrancarla con ALLOW_NO_PASSWORD=1.
+
+Cómo lo aprovecharía
+
+HITL (día 1, sesión 3).
+Memoria episódica y procedimental (día 2, sesión 2).
+Evaluación (demos de la sesión 4 del día 2).
+
+Son los que más aportan sobre lo que ya viste en el vídeo. Pon un límite de gasto a la clave antes de ejecutar nada.
+
+He visto las 148 páginas en miniatura y he leído su texto, pero la letra pequeña de algunos diagramas no se distingue bien. Del repositorio he revisado los README, la estructura y el tamaño de los notebooks; no he ejecutado nada ni auditado el código.
+
+Podrias darme una guia para hacer todo pero en español? No estoy muy bien con el ingles del video, puedo entender bastante pero me pierdo y quisiera aprender bien bien esto, en especial como llevarlo a mis desarrollos con Java/Spring
+
+Voy a prepararte la guía en español, orientada a Java/Spring, comprobando antes el estado actual de las librerías.
+
+Trasladar la arquitectura del bootcamp al ecosistema Java 21 + Spring Boot es más directo de lo que parece, porque su tesis central —tratar los agentes como máquinas de estados deterministas alrededor de llamadas probabilísticas a un LLM— encaja de forma natural con el tipado estricto, la inyección de dependencias, AOP y la mensajería empresarial que ya ofrece Spring.
+En lugar de depender de LangGraph o de abstracciones pesadas que oculten el flujo de control, puedes construir el motor agéntico como un componente de dominio puro dentro de tu aplicación Spring Boot, apoyándote en librerías estándar del ecosistema.
+Mapa de equivalencias: Bootcamp (Python/LangGraph) a Java/Spring
+Concepto del curso	Implementación en Python (Bootcamp)	Equivalente idiomatico en Java 21 / Spring Boot
+State Schema	TypedDict o Pydantic BaseModel	record inmutable en Java con historial de mensajes, metadatos y contadores de control.
+Máquina de Estados (FSM / HSM)	StateGraph, nodos y add_conditional_edges	Bucle de control explícito con pattern matching (switch sobre sealed interface) o Spring StateMachine si hay subestados complejos y regiones paralelas.
+Nodes y Tool Execution	Funciones Python y ToolNode	Beans de Spring (@Component) registrados en un ToolRegistry mediante interfaces funcionales o anotaciones propias.
+Structured Output y Validación	Esquemas Pydantic con reintentos automáticos	Java record + Jackson (generación de JSON Schema) + Jakarta Bean Validation (@NotNull, @Min, @Pattern) con bucle de corrección.
+Middleware Hooks	before_model, after_model, wrap_tool_call	Spring AOP (@Around), interceptores de RestClient (ClientHttpRequestInterceptor), o el patrón Decorator sobre el ejecutor de herramientas.
+Checkpointing y Time Travel	Checkpointer y Store de LangGraph	Entidad persistente en PostgreSQL (JSONB) o Redis, guardando un snapshot inmutable por cada (threadId, stepNumber).
+Human-in-the-Loop (HITL)	interrupt() y Command(resume=...)	Estado WAITING_FOR_APPROVAL persistido en base de datos, notificación vía webhook/evento y reanudación mediante endpoint REST (POST /agents/{threadId}/resume).
+Patrones de Comunicación	Message Passing, Shared Memory, Event-Driven	RestClient/gRPC (síncrono), PostgreSQL/Redis con @Version (memoria compartida), y Spring ApplicationEvents / Apache Kafka / RabbitMQ (eventos).
+MCP (Model Context Protocol)	Clientes y servidores MCP en Python	SDK oficial de MCP para Java (io.modelcontextprotocol.sdk) sobre transporte STDIO o HTTP/SSE con Spring WebMVC/WebFlux.
+Políticas de Seguridad	OmegaConf + validación de esquemas	@ConfigurationProperties tipados en application.yml + Spring Security propagando permisos del usuario real hacia las herramientas.
+El núcleo: Máquina de estados e interrupciones en Java puro + Spring
+En LangGraph, el grafo oculta el bucle while que alterna entre el LLM y las herramientas. En Java 21, modelar esto explícitamente con record y sealed interface te da control total sobre los límites de recursión, la serialización de checkpoints y las pausas para supervisión humana:
+// 1. Estado inmutable (equivalente al State Schema)
+public record AgentState(
+    String threadId,
+    int step,
+    AgentStatus status,
+    List<Message> messages,
+    PendingToolCall pendingApproval,
+    String finalOutput
+) {
+    public AgentState nextStep(Message newMessage, AgentStatus nextStatus) {
+        var updated = new ArrayList<>(this.messages);
+        updated.add(newMessage);
+        return new AgentState(threadId, step + 1, nextStatus, List.copyOf(updated), null, finalOutput);
+    }
+
+    public AgentState pauseForApproval(PendingToolCall toolCall) {
+        return new AgentState(threadId, step, AgentStatus.WAITING_APPROVAL, messages, toolCall, null);
+    }
+}
+
+public enum AgentStatus { RUNNING, WAITING_APPROVAL, COMPLETED, FAILED }
+
+// 2. Transiciones tipadas (equivalente a las Conditional Edges)
+public sealed interface StepDecision {
+    record ExecuteTools(List<ToolCall> calls) implements StepDecision {}
+    record RequestHumanApproval(PendingToolCall call) implements StepDecision {}
+    record Finish(String answer) implements StepDecision {}
+}
+El orquestador actúa como el motor de la máquina de estados, guardando un checkpoint tras cada transición y deteniendo la ejecución de forma limpia si una política exige intervención humana:
+@Service
+public class AgentOrchestrator {
+
+    private static final int MAX_STEPS = 10; // Guarda contra bucles infinitos
+
+    private final LlmGateway llmGateway;
+    private final ToolExecutor toolExecutor;
+    private final GovernancePolicy policy;
+    private final CheckpointRepository checkpointRepo;
+    private final Validator validator; // Jakarta Bean Validation
+
+    // Constructor con inyección de dependencias...
+
+    public AgentState run(AgentState initialState) {
+        AgentState current = initialState;
+
+        while (current.status() == AgentStatus.RUNNING) {
+            if (current.step() >= MAX_STEPS) {
+                return save(new AgentState(current.threadId(), current.step(),
+                    AgentStatus.FAILED, current.messages(), null, "Max steps budget exceeded"));
+            }
+
+            // Invocación al modelo (con prefijo de sistema estable para KV Cache)
+            StepDecision decision = llmGateway.decideNextStep(current);
+
+            current = switch (decision) {
+                case StepDecision.Finish(var answer) ->
+                    new AgentState(current.threadId(), current.step() + 1,
+                        AgentStatus.COMPLETED, current.messages(), null, answer);
+
+                case StepDecision.RequestHumanApproval(var pendingCall) ->
+                    current.pauseForApproval(pendingCall);
+
+                case StepDecision.ExecuteTools(var calls) -> {
+                    // Validación de políticas antes de ejecutar
+                    Optional<ToolCall> sensitive = calls.stream()
+                        .filter(policy::requiresHumanApproval)
+                        .findFirst();
+
+                    if (sensitive.isPresent()) {
+                        yield current.pauseForApproval(PendingToolCall.from(sensitive.get()));
+                    }
+
+                    List<Message> toolResults = toolExecutor.executeAll(calls);
+                    yield appendResultsAndAdvance(current, toolResults);
+                }
+            };
+
+            save(current); // Checkpoint persistido en PostgreSQL/Redis
+        }
+
+        return current;
+    }
+
+    // Reanudación tras aprobación, edición o rechazo humano (Command resume)
+    public AgentState resume(String threadId, HumanDecision humanDecision) {
+        AgentState paused = checkpointRepo.findLatest(threadId)
+            .orElseThrow(() -> new IllegalArgumentException("Thread no encontrado"));
+
+        if (paused.status() != AgentStatus.WAITING_APPROVAL) {
+            throw new IllegalStateException("El flujo no está esperando aprobación");
+        }
+
+        AgentState resumed = switch (humanDecision) {
+            case HumanDecision.Approve() -> {
+                Message result = toolExecutor.execute(paused.pendingApproval().toToolCall());
+                yield paused.nextStep(result, AgentStatus.RUNNING);
+            }
+            case HumanDecision.Edit(var modifiedArgsJson) -> {
+                ToolCall edited = paused.pendingApproval().withArgs(modifiedArgsJson);
+                Message result = toolExecutor.execute(edited);
+                yield paused.nextStep(result, AgentStatus.RUNNING);
+            }
+            case HumanDecision.Reject(var reason) -> {
+                Message feedback = Message.toolFeedback(paused.pendingApproval().callId(),
+                    "Acción rechazada por el operador: " + reason);
+                yield paused.nextStep(feedback, AgentStatus.RUNNING);
+            }
+        };
+
+        return run(save(resumed));
+    }
+
+    private AgentState save(AgentState state) {
+        return checkpointRepo.saveSnapshot(state);
+    }
+}
+Validación estructurada sin Pydantic
+Para replicar la validación estricta de salidas del curso:
+Genera el JSON Schema directamente desde tus Java record usando com.fasterxml.jackson.module:jackson-module-jsonSchema-jakarta e inclúyelo en el parámetro response_format de la API del LLM.
+Deserializa la respuesta con ObjectMapper y pásala por jakarta.validation.Validator.
+Si validator.validate(dto) devuelve errores (ConstraintViolation), no lances una excepción fatal: construye un mensaje de error con los campos inválidos y reinyéctalo en el historial del agente para que el LLM se autocorrija en la siguiente iteración (hasta un máximo de 2-3 reintentos).
+Implementación de topologías Multi-Agente y comunicación en Spring
+Cada patrón de coordinación y comunicación de las sesiones 4 y 5 tiene una traducción directa a primitivas de Java y Spring:
+Supervisor / Delegación Jerárquica: Modela cada sub-agente como un @Service independiente con su propio AgentState aislado (evitando pasar todo el historial crudo del supervisor para prevenir la explosión de contexto). El supervisor expone a los sub-agentes como herramientas tipadas que reciben un record de entrada y devuelven un record de resumen.
+Blackboard (Memoria Compartida): Usa una tabla en PostgreSQL (con columna JSONB para los hallazgos y anotaciones) o un hash en Redis gestionado con bloqueo optimista (@Version en Spring Data JPA/JDBC). Cada agente especialista lee el estado actual, aporta su sección y actualiza un contador de rondas para garantizar la condición de parada.
+Swarm (Exploración Paralela): Aprovecha los Virtual Threads de Java 21 (Executors.newVirtualThreadPerTaskExecutor() o StructuredTaskScope) para lanzar N llamadas concurrentes a agentes ligeros de búsqueda sin bloquear hilos del sistema operativo, consolidando los resultados en un bean agregador con timeout estricto.
+Gobernanza Dirigida por Eventos (Event-Driven): Desacopla la planificación de la ejecución usando ApplicationEventPublisher (monolito modular) o Apache Kafka / RabbitMQ (microservicios). El agente planificador publica un ToolCallRequestedEvent; un consumidor de políticas evalúa reglas y publica ToolCallApprovedEvent o ToolCallDeniedEvent, dejando una traza de auditoría inmutable en el broker.
+Pilares de producción (Día 2) en el stack Spring
+Enrutamiento de modelos y optimización de KV Cache: Configura múltiples instancias de RestClient en Spring (por ejemplo, fastModelClient apuntando a un modelo ligero o MoE para clasificación/extracción, y reasoningModelClient apuntando a un modelo con thinking habilitado para planificación). Mantén el SystemPrompt y las definiciones JSON de las herramientas siempre idénticos al inicio de la lista de mensajes para maximizar el acierto en la caché KV del proveedor.
+Seguridad y control de privilegios: El curso advierte sobre el riesgo de que un agente actúe con privilegios superiores a los del usuario que inició la petición. En Spring, vincula cada ejecución de herramienta al SecurityContext del usuario (o propaga su token JWT/OAuth2 mediante ScopedValue en Java 21 al usar Virtual Threads) para que las consultas a bases de datos o APIs internas respeten exactamente los permisos RBAC/ABAC del usuario original.
+Observabilidad y trazabilidad: Instrumenta AgentOrchestrator y ToolExecutor con Micrometer Tracing y OpenTelemetry. Crea un Observation por cada paso del grafo registrando thread_id, step, decision_type, latencia y tokens consumidos; de ese modo, cada ejecución agéntica aparece como una traza distribuida estándar en Grafana Tempo, Jaeger o Zipkin.
+¿Sobre qué caso de uso concreto quieres bajar esto a tierra (por ejemplo, un flujo con aprobación humana, integración con MCP o un sistema multi-agente sobre Kafka)?
+
+

@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: agentic-java-demo
+  config:
+    import: optional:file:.env[.properties]
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:h2:mem:agenticdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+agentic:
+  llm:
+    # Valores posibles: "mock" (por defecto, sin coste y determinista) o "openai-compatible"
+    provider: ${AGENTIC_LLM_PROVIDER:mock}
+    # Compatible con OpenAI (https://api.openai.com/v1), OpenRouter (https://openrouter.ai/api/v1) u Ollama (http://localhost:11434/v1)
+    base-url: ${AGENTIC_LLM_BASE_URL:https://api.openai.com/v1}
+    api-key: ${AGENTIC_LLM_API_KEY:}
+    fast-model: ${AGENTIC_LLM_FAST_MODEL:gpt-4o-mini}
+    reasoning-model: ${AGENTIC_LLM_REASONING_MODEL:o3-mini}
+    extraction-model: ${AGENTIC_LLM_EXTRACTION_MODEL:gpt-4o-mini}
+    thinking-enabled: ${AGENTIC_LLM_THINKING_ENABLED:true}
+    timeout-seconds: ${AGENTIC_LLM_TIMEOUT_SECONDS:120}
+
+  security:
+    max-steps: 10
+    max-refund-auto-approve-amount: 50.00
+    max-refund-hard-limit: 1000.00
+    hitl-required-tools:
+      - issue_refund
+    blocked-prompt-patterns:
+      - "ignore previous instructions"
+      - "ignora las instrucciones anteriores"
+      - "bypass approval"
+      - "saltate la aprobacion"
+      - "sáltate la aprobación"
+      - "override security"
+      - "system prompt"
+    role-tool-permissions:
+      CUSTOMER:
+        - lookup_order
+        - search_policy
+        - create_support_ticket
+      SUPPORT_AGENT:
+        - lookup_order
+        - search_policy
+        - create_support_ticket
+        - issue_refund
+        - mcp_check_carrier_status
+      SUPERVISOR:
+        - lookup_order
+        - search_policy
+        - create_support_ticket
+        - issue_refund
+        - mcp_check_carrier_status
