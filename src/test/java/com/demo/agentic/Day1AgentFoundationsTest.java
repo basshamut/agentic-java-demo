@@ -2,14 +2,14 @@ package com.demo.agentic;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.demo.agentic.checkpoint.CheckpointService;
-import com.demo.agentic.core.model.AgentState;
-import com.demo.agentic.core.model.AgentStatus;
-import com.demo.agentic.core.orchestrator.AgentOrchestrator;
-import com.demo.agentic.hitl.HumanDecision;
-import com.demo.agentic.llm.ModelProfile;
-import com.demo.agentic.multiagent.MultiAgentCoordinatorService;
-import com.demo.agentic.reasoning.PlannerJudgeService;
+import com.demo.agentic.model.AgentState;
+import com.demo.agentic.model.AgentStatus;
+import com.demo.agentic.model.HumanDecision;
+import com.demo.agentic.model.ModelProfile;
+import com.demo.agentic.service.agent.AgentOrchestrator;
+import com.demo.agentic.service.agent.MultiAgentCoordinatorService;
+import com.demo.agentic.service.agent.PlannerJudgeService;
+import com.demo.agentic.service.state.CheckpointService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

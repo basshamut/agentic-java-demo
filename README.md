@@ -12,7 +12,34 @@ Funciona **sin coste y sin API Key** mediante un `MockLlmGateway` determinista p
 
 ---
 
-## Arquitectura general
+## Arquitectura en Capas (Layered Architecture)
+
+El proyecto sigue la **arquitectura en capas estándar de Spring Boot** (`controller → service → gateway / tool / repository → entity`):
+
+```text
+com.demo.agentic/
+├── config/          # Configuración tipada (@ConfigurationProperties, OpenAPI)
+├── controller/      # Endpoints REST, UI Scalar/Bootcamp y GlobalExceptionHandler
+├── service/
+│   ├── agent/       # Motores agénticos (AgentOrchestrator, PlannerJudgeService, MultiAgentCoordinatorService)
+│   ├── state/       # Estado persistente (CheckpointService, BlackboardService, MemoryService)
+│   ├── governance/  # Guardrails RBAC, auditoría Event-Driven y extracción estructurada
+│   └── observability/ # Trazas Micrometer y Benchmarking
+├── gateway/
+│   ├── llm/         # LlmGateway (Mock y OpenAI/Ollama/OpenRouter) + PromptPrefixManager (KV Cache)
+│   └── mcp/         # Servidor MCP JSON-RPC 2.0 (McpServerHandler)
+├── tool/
+│   ├── ...          # AgentTool, ToolContext, ToolRegistry, ToolExecutor
+│   └── impl/        # LookupOrderTool, SearchPolicyTool, CreateSupportTicketTool, IssueRefundTool, McpCarrierStatusTool
+├── model/           # Dominio puro e inmutable (AgentState, StepDecision, HumanDecision, Message, OrderRecord...)
+├── dto/
+│   ├── request/     # Payloads HTTP de entrada anotados para Scalar/OpenAPI
+│   └── ...          # Contratos tipados (SupportIntakeDto, ExecutionPlan, JudgeEvaluation, SpecialistResult, AgentEvents)
+├── entity/          # Entidades JPA (CheckpointEntity, BlackboardEntity, Episodic/ProceduralMemory, AuditEventEntity)
+└── repository/      # Spring Data JPA Repositories + SupportDomainStore
+```
+
+## Flujo de ejecución agéntico
 
 ```mermaid
 flowchart TD

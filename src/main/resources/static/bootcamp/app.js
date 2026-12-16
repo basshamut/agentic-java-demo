@@ -14,10 +14,10 @@ const SESSIONS = [
     breaksWithout: "Un prompt suelto sin memoria de turnos, sin límite de pasos y con llamadas a herramientas sin enrutamiento.",
     flow: "START -> llm (lee AgentState) -> route ¿pide tool? --sí--> tools (ToolExecutor) -> vuelve a llm\n                                                  --no---> END\n          └─ Checkpoint guardado en H2/PostgreSQL tras CADA transición",
     javaMapping: [
-      ["State Schema (TypedDict)", "AgentState (Java 21 record inmutable)", "core/model/AgentState.java"],
-      ["Conditional Edges", "StepDecision (sealed interface + switch)", "core/model/StepDecision.java"],
-      ["StateGraph Loop + recursion_limit", "AgentOrchestrator.run() con maxSteps", "core/orchestrator/AgentOrchestrator.java"],
-      ["ToolNode", "ToolRegistry + LookupOrderTool / SearchPolicyTool", "tools/ToolRegistry.java"]
+      ["State Schema (TypedDict)", "AgentState (Java 21 record inmutable)", "model/AgentState.java"],
+      ["Conditional Edges", "StepDecision (sealed interface + switch)", "model/StepDecision.java"],
+      ["StateGraph Loop + recursion_limit", "AgentOrchestrator.run() con maxSteps", "service/agent/AgentOrchestrator.java"],
+      ["ToolNode", "ToolRegistry + LookupOrderTool / SearchPolicyTool", "tool/ToolRegistry.java"]
     ],
     keyPoints: [
       "El estado NO es solo memoria de chat: existe para sobrevivir a timeouts, despliegues y pausas HITL.",
@@ -55,9 +55,9 @@ const SESSIONS = [
     breaksWithout: "El agente actúa sobre su primera idea sin verificarla, propagando errores a todos los pasos siguientes.",
     flow: "Fase 1: Planner (REASONING) -> ExecutionPlan (goal, steps, riskLevel)\nFase 2: Executor (FSM + herramientas) -> AgentState\nFase 3: Judge (REASONING) -> JudgeEvaluation (approved, score 1-10, feedback)",
     javaMapping: [
-      ["Planner node", "PlannerJudgeService Fase 1 (completeStructured)", "reasoning/PlannerJudgeService.java"],
-      ["Plan tipado", "ExecutionPlan record", "reasoning/ExecutionPlan.java"],
-      ["Judge evaluator", "JudgeEvaluation record", "reasoning/JudgeEvaluation.java"]
+      ["Planner node", "PlannerJudgeService Fase 1 (completeStructured)", "service/agent/PlannerJudgeService.java"],
+      ["Plan tipado", "ExecutionPlan record", "dto/ExecutionPlan.java"],
+      ["Judge evaluator", "JudgeEvaluation record", "dto/JudgeEvaluation.java"]
     ],
     keyPoints: [
       "El razonamiento NO puede inventar hechos que faltan: los datos deben venir de herramientas.",
@@ -91,10 +91,10 @@ const SESSIONS = [
     breaksWithout: "El agente ejecuta acciones irreversibles (reembolsos, borrados, envíos) con la misma confianza cuando acierta y cuando falla.",
     flow: "Agente propone issue_refund (420 EUR > 50 EUR)\n   └─ GuardrailService detecta riesgo -> estado WAITING_APPROVAL + Checkpoint guardado\n      └─ Operador humano decide vía POST /resume:\n           • APPROVE -> ejecuta tal cual\n           • EDIT    -> ejecuta con argumentos modificados\n           • REJECT  -> devuelve motivo al agente como feedback",
     javaMapping: [
-      ["interrupt()", "AgentState.pauseForApproval() -> WAITING_APPROVAL", "core/model/AgentState.java"],
-      ["Command(resume=...)", "HumanDecision (Approve | Edit | Reject)", "hitl/HumanDecision.java"],
-      ["Reanudación REST", "POST /api/agents/{threadId}/resume", "api/AgentController.java"],
-      ["Checkpointer durable", "CheckpointEntity + CheckpointService (JPA)", "checkpoint/CheckpointService.java"]
+      ["interrupt()", "AgentState.pauseForApproval() -> WAITING_APPROVAL", "model/AgentState.java"],
+      ["Command(resume=...)", "HumanDecision (Approve | Edit | Reject)", "model/HumanDecision.java"],
+      ["Reanudación REST", "POST /api/agents/{threadId}/resume", "controller/AgentController.java"],
+      ["Checkpointer durable", "CheckpointEntity + CheckpointService (JPA)", "service/state/CheckpointService.java"]
     ],
     keyPoints: [
       "Pausa primero, actúa después: nunca ejecutes el efecto secundario antes de guardar el checkpoint de pausa.",
@@ -129,9 +129,9 @@ const SESSIONS = [
     breaksWithout: "Un único agente sobrecargado reenvía todas las herramientas y todo el historial en cada turno, disparando latencia y coste.",
     flow: "SUPERVISOR:  OrderSpecialist (lookup + MCP) -> PolicySpecialist (policy) -> OperationsSpecialist (ticket/refund)\nSWARM (Java 21 Virtual Threads): Worker-Order || Worker-Policy || Worker-MCP -> Consolidador (timeout 15s)",
     javaMapping: [
-      ["Supervisor + subagentes aislados", "MultiAgentCoordinatorService.runSupervisorWorkflow()", "multiagent/MultiAgentCoordinatorService.java"],
-      ["Contrato de resumen", "SpecialistResult record (sin historial crudo)", "multiagent/SpecialistResult.java"],
-      ["Swarm paralelo", "Executors.newVirtualThreadPerTaskExecutor()", "multiagent/MultiAgentCoordinatorService.java"]
+      ["Supervisor + subagentes aislados", "MultiAgentCoordinatorService.runSupervisorWorkflow()", "service/agent/MultiAgentCoordinatorService.java"],
+      ["Contrato de resumen", "SpecialistResult record (sin historial crudo)", "dto/SpecialistResult.java"],
+      ["Swarm paralelo", "Executors.newVirtualThreadPerTaskExecutor()", "service/agent/MultiAgentCoordinatorService.java"]
     ],
     keyPoints: [
       "Más agentes ≠ más capacidad: el impuesto de coordinación es real. Prueba primero con un solo agente.",
@@ -168,9 +168,9 @@ const SESSIONS = [
     breaksWithout: "Se filtra historial completo con datos sensibles, se pierden escrituras concurrentes o desaparecen eventos sin suscriptores.",
     flow: "1) Message Passing -> SpecialistResult tipado\n2) Blackboard      -> BlackboardEntity (@Version bloqueo optimista + maxRounds)\n3) Event-Driven    -> ApplicationEventPublisher (AgentEvents) -> GovernanceAuditListener",
     javaMapping: [
-      ["Blackboard / Shared Memory", "BlackboardEntity (@Version) + BlackboardService", "communication/BlackboardService.java"],
-      ["Event Bus (Kafka/RabbitMQ ready)", "AgentEvents + Spring ApplicationEventPublisher", "communication/AgentEvents.java"],
-      ["Suscriptor de auditoría", "GovernanceAuditListener -> AuditEventEntity", "security/GovernanceAuditListener.java"]
+      ["Blackboard / Shared Memory", "BlackboardEntity (@Version) + BlackboardService", "service/state/BlackboardService.java"],
+      ["Event Bus (Kafka/RabbitMQ ready)", "AgentEvents + Spring ApplicationEventPublisher", "dto/AgentEvents.java"],
+      ["Suscriptor de auditoría", "GovernanceAuditListener -> AuditEventEntity", "service/governance/GovernanceAuditListener.java"]
     ],
     keyPoints: [
       "La mayoría de los fallos en multi-agente ocurren en el HANDOFF, no dentro de un agente.",
@@ -207,10 +207,10 @@ const SESSIONS = [
     breaksWithout: "La trampa del JSON: un JSON que parsea sintácticamente bien pero viola tipos o invariantes fluye sin error hasta romper código downstream.",
     flow: "Texto caótico -> LLM (JSON Schema) -> Jackson -> Jakarta Validator\n   ├─ Inválido: inyecta ConstraintViolations al LLM (máx 3 reintentos)\n   └─ Válido:   SupportIntakeDto listo para negocio\n\nMCP (/mcp JSON-RPC 2.0): initialize | tools/list | tools/call -> McpCarrierStatusTool",
     javaMapping: [
-      ["Pydantic BaseModel", "SupportIntakeDto (record + @Pattern, @Email, @DecimalMin)", "structured/SupportIntakeDto.java"],
-      ["Bucle de autocorrección", "StructuredExtractionService (máx 3 intentos)", "structured/StructuredExtractionService.java"],
-      ["Servidor MCP", "McpServerHandler (POST /mcp JSON-RPC 2.0)", "mcp/McpServerHandler.java"],
-      ["Cliente/Adaptador MCP", "McpCarrierStatusTool registrado en ToolRegistry", "mcp/McpCarrierStatusTool.java"]
+      ["Pydantic BaseModel", "SupportIntakeDto (record + @Pattern, @Email, @DecimalMin)", "dto/SupportIntakeDto.java"],
+      ["Bucle de autocorrección", "StructuredExtractionService (máx 3 intentos)", "service/governance/StructuredExtractionService.java"],
+      ["Servidor MCP", "McpServerHandler (POST /mcp JSON-RPC 2.0)", "gateway/mcp/McpServerHandler.java"],
+      ["Cliente/Adaptador MCP", "McpCarrierStatusTool registrado en ToolRegistry", "tool/impl/McpCarrierStatusTool.java"]
     ],
     keyPoints: [
       "Validar JSON sintácticamente NO valida contratos ni reglas de negocio (la 'trampa del JSON').",
@@ -246,9 +246,9 @@ const SESSIONS = [
     breaksWithout: "Cada conversación empieza desde cero, repite trabajo de herramientas y vuelve a cometer errores ya corregidos.",
     flow: "thread_id -> Checkpointer (corto plazo + Time Travel desde paso N -> nuevo hilo -fork-)\nuser_id   -> Store persistente:\n             • Episódica:     qué hicieron las herramientas en casos pasados\n             • Procedimental: rutinas/playbooks inyectados dinámicamente",
     javaMapping: [
-      ["Memoria Episódica", "EpisodicMemoryEntity + MemoryService.recordEpisode()", "memory/MemoryService.java"],
-      ["Memoria Procedimental", "ProceduralMemoryEntity + saveProceduralRoutine()", "memory/ProceduralMemoryEntity.java"],
-      ["Time Travel", "AgentOrchestrator.timeTravelFromStep()", "core/orchestrator/AgentOrchestrator.java"]
+      ["Memoria Episódica", "EpisodicMemoryEntity + MemoryService.recordEpisode()", "service/state/MemoryService.java"],
+      ["Memoria Procedimental", "ProceduralMemoryEntity + saveProceduralRoutine()", "entity/ProceduralMemoryEntity.java"],
+      ["Time Travel", "AgentOrchestrator.timeTravelFromStep()", "service/agent/AgentOrchestrator.java"]
     ],
     keyPoints: [
       "Escribir en memoria por sí solo no cambia nada: la siguiente ejecución debe recuperar el registro e inyectarlo en el prompt.",
@@ -282,10 +282,10 @@ const SESSIONS = [
     breaksWithout: "Todas las llamadas usan el modelo caro con thinking activado y rompen la caché KV en cada paso; nada falla, pero la factura y la latencia se disparan.",
     flow: "Prefijo ESTABLE (system prompt + herramientas ordenadas -> prefixHash constante -> KV Cache HIT)\n  + Contexto DINÁMICO después (memoria episódica/procedimental + turno actual)\n  -> Enrutado por perfil: FAST (llama3.2:3b) | REASONING (llama3.1:8b) | EXTRACTION",
     javaMapping: [
-      ["Perfiles de modelo", "ModelProfile (FAST, REASONING, EXTRACTION)", "llm/ModelProfile.java"],
-      ["Configuración en .env", "LlmProperties + DelegatingLlmGateway", "llm/LlmProperties.java"],
-      ["Estabilidad KV Cache", "PromptPrefixManager (SHA-256 prefixHash)", "llm/PromptPrefixManager.java"],
-      ["Cliente OpenAI/Ollama", "OpenAiCompatibleLlmGateway", "llm/OpenAiCompatibleLlmGateway.java"]
+      ["Perfiles de modelo", "ModelProfile (FAST, REASONING, EXTRACTION)", "model/ModelProfile.java"],
+      ["Configuración en .env", "LlmProperties + DelegatingLlmGateway", "config/LlmProperties.java"],
+      ["Estabilidad KV Cache", "PromptPrefixManager (SHA-256 prefixHash)", "gateway/llm/PromptPrefixManager.java"],
+      ["Cliente OpenAI/Ollama", "OpenAiCompatibleLlmGateway", "gateway/llm/OpenAiCompatibleLlmGateway.java"]
     ],
     keyPoints: [
       "Planifica una vez con un modelo capaz (thinking ON si compensa) y ejecuta pasos rutinarios con un modelo pequeño/MoE (thinking OFF).",
@@ -326,8 +326,8 @@ const SESSIONS = [
     breaksWithout: "Ante una respuesta errónea nadie sabe qué paso falló (¿modelo o herramienta?), y cada cambio de prompt introduce regresiones ocultas.",
     flow: "AgentOrchestrator -> Micrometer Observation + StepTransitionLog -> /api/agents/{threadId}/trace\n                                                                   -> /actuator/metrics/agent.transitions.total\nBenchmarkService  -> Casos fijos + Test de perturbación (Prompt A vs B) -> /api/benchmark/run",
     javaMapping: [
-      ["Observabilidad / Tracing", "AgentObservabilityService (Micrometer + StepTransitionLog)", "observability/AgentObservabilityService.java"],
-      ["Suite de Evals + Perturbación", "BenchmarkService.runSuite()", "observability/BenchmarkService.java"],
+      ["Observabilidad / Tracing", "AgentObservabilityService (Micrometer + StepTransitionLog)", "service/observability/AgentObservabilityService.java"],
+      ["Suite de Evals + Perturbación", "BenchmarkService.runSuite()", "service/observability/BenchmarkService.java"],
       ["Métricas Actuator", "GET /actuator/metrics/agent.transitions.total", "application.yml"]
     ],
     keyPoints: [
@@ -361,9 +361,9 @@ const SESSIONS = [
     breaksWithout: "Prompt injection o memoria envenenada desvían al agente para ejecutar acciones con privilegios excesivos sin dejar rastro.",
     flow: "Entrada -> GuardrailService (Prompt Injection check)\nHerramienta -> ToolExecutor -> RBAC (userRole vs allowlist) + Límites duros (<= 1000 EUR) + HITL (> 50 EUR)\nTodo queda auditado -> GovernanceAuditListener -> AuditEventEntity (GET /api/audit)",
     javaMapping: [
-      ["Política como datos (OmegaConf)", "SecurityPolicyProperties (@ConfigurationProperties)", "security/SecurityPolicyProperties.java"],
-      ["Motor de Guardrails y RBAC", "GuardrailService", "security/GuardrailService.java"],
-      ["Auditoría inmutable", "AuditEventEntity + GovernanceAuditListener", "security/AuditEventEntity.java"]
+      ["Política como datos (OmegaConf)", "SecurityPolicyProperties (@ConfigurationProperties)", "config/SecurityPolicyProperties.java"],
+      ["Motor de Guardrails y RBAC", "GuardrailService", "service/governance/GuardrailService.java"],
+      ["Auditoría inmutable", "AuditEventEntity + GovernanceAuditListener", "entity/AuditEventEntity.java"]
     ],
     keyPoints: [
       "Un modelo no distingue de forma fiable entre datos e instrucciones: pedirle 'ten cuidado' en el prompt NO es un control de seguridad.",

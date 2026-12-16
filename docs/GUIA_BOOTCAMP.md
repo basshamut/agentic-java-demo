@@ -28,10 +28,10 @@ mvn spring-boot:run
 **Idea clave del bootcamp:** Un agente fiable **no es un prompt suelto**, sino una **máquina de estados determinista** que envuelve llamadas probabilísticas a un LLM con límites claros (`maxSteps`), estado tipado e inmutable y herramientas con contratos estrictos.
 
 **Dónde verlo en el código:**
-- Estado inmutable: `src/main/java/com/demo/agentic/core/model/AgentState.java`
-- Transiciones tipadas (`sealed interface`): `src/main/java/com/demo/agentic/core/model/StepDecision.java`
-- Motor FSM: `src/main/java/com/demo/agentic/core/orchestrator/AgentOrchestrator.java`
-- Registro y herramientas: `ToolRegistry.java`, `LookupOrderTool.java`, `SearchPolicyTool.java`, `CreateSupportTicketTool.java`, `IssueRefundTool.java`
+- Estado inmutable: `src/main/java/com/demo/agentic/model/AgentState.java`
+- Transiciones tipadas (`sealed interface`): `src/main/java/com/demo/agentic/model/StepDecision.java`
+- Motor FSM: `src/main/java/com/demo/agentic/service/agent/AgentOrchestrator.java`
+- Registro y herramientas: `tool/ToolRegistry.java`, `tool/impl/LookupOrderTool.java`, `tool/impl/SearchPolicyTool.java`, `tool/impl/CreateSupportTicketTool.java`, `tool/impl/IssueRefundTool.java`
 
 **Prueba en vivo:**
 ```bash
@@ -57,8 +57,8 @@ curl -s http://localhost:8080/api/agents/<THREAD_ID>/checkpoints | jq
 **Idea clave del bootcamp:** Añadir cómputo en tiempo de inferencia (*test-time compute*) mejora calidad y trazabilidad frente a un agente simple de una sola pasada. El patrón **Planner + Executor + Judge** separa la planificación, la ejecución con herramientas y la evaluación final.
 
 **Dónde verlo en el código:**
-- `src/main/java/com/demo/agentic/reasoning/PlannerJudgeService.java`
-- `ExecutionPlan.java` y `JudgeEvaluation.java`
+- `src/main/java/com/demo/agentic/service/agent/PlannerJudgeService.java`
+- `dto/ExecutionPlan.java` y `dto/JudgeEvaluation.java`
 
 **Prueba en vivo:**
 ```bash
@@ -86,9 +86,9 @@ Observa en la respuesta:
 En `application.yml`, el umbral de auto-aprobación para reembolsos es `50.00 EUR`. El pedido `ORD-1001` cuesta `420.00 EUR`, así que disparará HITL.
 
 **Dónde verlo en el código:**
-- `src/main/java/com/demo/agentic/hitl/HumanDecision.java`
-- `src/main/java/com/demo/agentic/checkpoint/CheckpointService.java`
-- `AgentOrchestrator.resume(...)`
+- `src/main/java/com/demo/agentic/model/HumanDecision.java`
+- `src/main/java/com/demo/agentic/service/state/CheckpointService.java`
+- `service/agent/AgentOrchestrator.java` (`resume(...)`)
 
 **Paso 1 — Lanzar solicitud que dispara HITL:**
 ```bash
@@ -140,9 +140,9 @@ curl -s -X POST http://localhost:8080/api/agents/<THREAD_ID>/resume \
 4. **Event-Driven:** todas las solicitudes, aprobaciones y rechazos de herramientas publican eventos de Spring (`AgentEvents`) auditados de forma desacoplada por `GovernanceAuditListener` (traducción directa a Kafka/RabbitMQ).
 
 **Dónde verlo en el código:**
-- `src/main/java/com/demo/agentic/multiagent/MultiAgentCoordinatorService.java`
-- `src/main/java/com/demo/agentic/communication/BlackboardService.java` (`BlackboardEntity` con `@Version`)
-- `src/main/java/com/demo/agentic/communication/AgentEvents.java`
+- `src/main/java/com/demo/agentic/service/agent/MultiAgentCoordinatorService.java`
+- `src/main/java/com/demo/agentic/service/state/BlackboardService.java` (`entity/BlackboardEntity.java` con `@Version`)
+- `src/main/java/com/demo/agentic/dto/AgentEvents.java`
 
 **Pruebas en vivo:**
 ```bash
@@ -212,8 +212,8 @@ curl -s -X POST http://localhost:8080/api/agents/run \
 - **Time Travel:** permite volver a un checkpoint del paso `N`, bifurcar el hilo y probar un camino alternativo sin perder el historial original.
 
 **Dónde verlo en el código:**
-- `src/main/java/com/demo/agentic/memory/MemoryService.java`
-- `AgentOrchestrator.timeTravelFromStep(...)`
+- `src/main/java/com/demo/agentic/service/state/MemoryService.java`
+- `service/agent/AgentOrchestrator.java` (`timeTravelFromStep(...)`)
 
 **Pruebas en vivo:**
 ```bash

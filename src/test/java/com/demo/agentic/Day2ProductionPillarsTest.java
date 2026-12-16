@@ -2,17 +2,17 @@ package com.demo.agentic;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.demo.agentic.core.model.AgentState;
-import com.demo.agentic.core.model.AgentStatus;
-import com.demo.agentic.core.orchestrator.AgentOrchestrator;
-import com.demo.agentic.llm.ModelProfile;
-import com.demo.agentic.mcp.McpServerHandler;
-import com.demo.agentic.memory.MemoryService;
-import com.demo.agentic.observability.AgentObservabilityService;
-import com.demo.agentic.observability.BenchmarkService;
-import com.demo.agentic.observability.StepTransitionLog;
-import com.demo.agentic.security.AuditEventRepository;
-import com.demo.agentic.structured.StructuredExtractionService;
+import com.demo.agentic.dto.StepTransitionLog;
+import com.demo.agentic.gateway.mcp.McpServerHandler;
+import com.demo.agentic.model.AgentState;
+import com.demo.agentic.model.AgentStatus;
+import com.demo.agentic.model.ModelProfile;
+import com.demo.agentic.repository.AuditEventRepository;
+import com.demo.agentic.service.agent.AgentOrchestrator;
+import com.demo.agentic.service.governance.StructuredExtractionService;
+import com.demo.agentic.service.observability.AgentObservabilityService;
+import com.demo.agentic.service.observability.BenchmarkService;
+import com.demo.agentic.service.state.MemoryService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
