@@ -19,6 +19,8 @@ public class OpenApiConfig {
                         .description("""
                                 API interactiva del **AI Agents Bootcamp** implementado en **Java 21 + Spring Boot**.
 
+                                > **Guía web interactiva paso a paso:** abre [`/bootcamp`](/bootcamp) para recorrer las 10 sesiones, el mapa del sistema, el diagnóstico *Síntoma → Dónde mirar* y la checklist de producción con laboratorios en vivo.
+
                                 ### Datos precargados para pruebas rápidas
                                 - `ORD-1001`: Cliente `CUST-01` (VIP) · Monitor Ultrawide 34" · **420.00 EUR** · `DELAYED` (dispara HITL > 50 EUR) · tracking `TRK-9001`
                                 - `ORD-1002`: Cliente `CUST-02` (STANDARD) · Teclado Mecánico · **35.00 EUR** · `DAMAGED` · tracking `TRK-9002`

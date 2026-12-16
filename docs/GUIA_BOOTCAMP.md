@@ -2,7 +2,8 @@
 
 Esta guía traduce paso a paso las **10 sesiones del O'Reilly AI Agents Bootcamp** (Día 1 y Día 2) al ecosistema **Java 21 + Spring Boot**, usando un caso de negocio realista de **Operaciones y Soporte** (pedidos, políticas, tickets, reembolsos y logística).
 
-> **Material complementario en esta carpeta:**
+> **Material complementario:**
+> - **Web interactiva paso a paso** (mapa clicable, laboratorios conectados a la API local, buscador de síntomas y checklist con progreso guardado): `http://localhost:8080/bootcamp` (`src/main/resources/static/bootcamp/index.html`).
 > - Consulta rápida de conceptos, tabla de diagnóstico (*Síntoma → Dónde mirar*) y checklist de producción: [`CHEATSHEET_AGENTES.md`](CHEATSHEET_AGENTES.md).
 > - Detalle de los 11 laboratorios interactivos de la app oficial del curso y sus experimentos: [`EJERCICIOS_APP_BOOTCAMP.md`](EJERCICIOS_APP_BOOTCAMP.md).
 > - Interfaz visual para probar todos los endpoints sin escribir `curl`: **Scalar** en `http://localhost:8080/scalar`.

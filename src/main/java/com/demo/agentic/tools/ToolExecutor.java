@@ -10,6 +10,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +21,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class ToolExecutor {
+
+    private static final Logger log = LoggerFactory.getLogger(ToolExecutor.class);
 
     private final ToolRegistry registry;
     private final GuardrailService guardrails;
@@ -49,6 +53,9 @@ public class ToolExecutor {
     }
 
     public Message execute(ToolCall call, ToolContext context, String approvalMode) {
+        log.info(">>> [TOOL-CALL] thread={} tool={} role={} mode={} args={}",
+                context.threadId(), call.name(), context.userRole(), approvalMode, call.argumentsJson());
+
         eventPublisher.publishEvent(new AgentEvents.ToolCallRequestedEvent(
                 context.threadId(), context.userId(), context.userRole(),
                 call.name(), call.argumentsJson(), Instant.now()));
@@ -56,6 +63,7 @@ public class ToolExecutor {
         AgentTool tool = registry.findByName(call.name()).orElse(null);
         if (tool == null) {
             String err = "Herramienta no registrada: " + call.name();
+            log.warn("!!! [TOOL-DENIED] thread={} tool={} reason={}", context.threadId(), call.name(), err);
             eventPublisher.publishEvent(new AgentEvents.ToolCallDeniedEvent(
                     context.threadId(), context.userId(), context.userRole(), call.name(), err, Instant.now()));
             return Message.toolFeedback(call.id(), call.name(), "{\"error\":\"" + err + "\"}");
@@ -63,6 +71,8 @@ public class ToolExecutor {
 
         var check = guardrails.checkToolPermissionAndArguments(context.userRole(), tool, call);
         if (!check.allowed()) {
+            log.warn("!!! [TOOL-DENIED] thread={} tool={} role={} reason={}",
+                    context.threadId(), call.name(), context.userRole(), check.reason());
             eventPublisher.publishEvent(new AgentEvents.ToolCallDeniedEvent(
                     context.threadId(), context.userId(), context.userRole(), call.name(), check.reason(), Instant.now()));
             return Message.toolFeedback(call.id(), call.name(), "{\"denied\":true,\"reason\":\"" + check.reason() + "\"}");
@@ -76,10 +86,12 @@ public class ToolExecutor {
                     ? objectMapper.createObjectNode()
                     : objectMapper.readTree(call.argumentsJson());
             String output = tool.execute(context, argsNode);
+            log.info("<<< [TOOL-RES] thread={} tool={} output={}", context.threadId(), call.name(), output);
             memoryService.recordEpisode(context.threadId(), context.userId(), call.name(), call.argumentsJson(), output);
             return Message.toolResult(call.id(), call.name(), output);
         } catch (Exception e) {
             String err = "{\"error\":\"Fallo ejecutando " + call.name() + ": " + e.getMessage() + "\"}";
+            log.error("!!! [TOOL-ERR] thread={} tool={} error={}", context.threadId(), call.name(), e.getMessage(), e);
             memoryService.recordEpisode(context.threadId(), context.userId(), call.name(), call.argumentsJson(), err);
             return Message.toolFeedback(call.id(), call.name(), err);
         }

@@ -39,19 +39,27 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleBadRequest(IllegalArgumentException ex) {
+        log.warn("!!! [API-ERROR] 400 Bad Request | {}", ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, "Petición inválida", ex.getMessage(), null);
     }
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> handleConflict(IllegalStateException ex) {
+        log.warn("!!! [API-ERROR] 409 Conflict | {}", ex.getMessage());
         return build(HttpStatus.CONFLICT, "Estado inválido para la operación", ex.getMessage(), null);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
-        log.error("Error inesperado en la API agéntica", ex);
+        String location = ex.getStackTrace().length > 0 ? ex.getStackTrace()[0].toString() : "desconocida";
+        log.error("!!! [API-ERROR] 500 {} | message={} | location={}",
+                ex.getClass().getSimpleName(), ex.getMessage(), location, ex);
+        String detail = ex.getMessage();
+        if (detail == null || detail.isBlank()) {
+            detail = "En " + location;
+        }
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno: " + ex.getClass().getSimpleName(),
-                ex.getMessage(),
+                detail,
                 "Revisa la consola de Spring Boot para el stacktrace completo.");
     }
 

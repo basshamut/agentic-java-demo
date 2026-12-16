@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -42,6 +44,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class AgentOrchestrator {
+
+    private static final Logger log = LoggerFactory.getLogger(AgentOrchestrator.class);
 
     private final LlmGateway llmGateway;
     private final ToolRegistry toolRegistry;
@@ -98,8 +102,13 @@ public class AgentOrchestrator {
                 .findFirst()
                 .orElse("");
 
+        log.info("=== [AGENT-START] thread={} user={} role={} profile={} tools={} prompt=\"{}\"",
+                current.threadId(), current.userId(), current.userRole(), profile,
+                availableTools.stream().map(AgentTool::name).toList(), firstUserPrompt);
+
         Optional<String> threat = guardrails.detectPromptInjection(firstUserPrompt);
         if (threat.isPresent()) {
+            log.warn("!!! [SECURITY-BLOCK] thread={} user={} threat={}", current.threadId(), current.userId(), threat.get());
             eventPublisher.publishEvent(new AgentEvents.SecurityThreatDetectedEvent(
                     current.threadId(), current.userId(), "PROMPT_INJECTION", threat.get(), Instant.now()));
             AgentState blocked = current.fail("Solicitud bloqueada por guardrail de seguridad: " + threat.get());
@@ -112,12 +121,15 @@ public class AgentOrchestrator {
 
         while (current.status() == AgentStatus.RUNNING) {
             if (current.step() >= guardrails.maxSteps()) {
+                log.warn("!!! [MAX-STEPS] thread={} step={} limit={}", current.threadId(), current.step(), guardrails.maxSteps());
                 AgentState failed = current.fail("Presupuesto máximo de pasos excedido (" + guardrails.maxSteps() + ")");
                 observability.recordTransition(current.threadId(), failed.step(), current.status().name(),
                         failed.status().name(), "MAX_STEPS_EXCEEDED", "orchestrator", "n/a", 1, 0);
                 return checkpointService.saveSnapshot(failed);
             }
 
+            log.info("--- [AGENT-STEP] thread={} step={} invocando LLM (profile={})...",
+                    current.threadId(), current.step() + 1, profile);
             final AgentState snapshotForStep = current;
             LlmResult llmResult = observability.observeStep(
                     snapshotForStep.threadId(),
@@ -136,6 +148,8 @@ public class AgentOrchestrator {
 
                 case StepDecision.RequestHumanApproval(var reasoning, var pendingCall) -> {
                     decisionType = "REQUEST_HUMAN_APPROVAL";
+                    log.info("⏸ [HITL-PAUSE] thread={} tool={} reason=\"{}\"",
+                            current.threadId(), pendingCall.toolName(), pendingCall.reason());
                     yield current.pauseForApproval(pendingCall, Message.assistant(reasoning));
                 }
 
@@ -143,6 +157,9 @@ public class AgentOrchestrator {
                     Optional<PendingToolCall> sensitiveCall = findFirstHitlCall(current.userRole(), calls);
                     if (sensitiveCall.isPresent()) {
                         decisionType = "HITL_INTERRUPT";
+                        log.info("⏸ [HITL-PAUSE] thread={} tool={} args={} reason=\"{}\"",
+                                current.threadId(), sensitiveCall.get().toolName(),
+                                sensitiveCall.get().argumentsJson(), sensitiveCall.get().reason());
                         yield current.pauseForApproval(sensitiveCall.get(), Message.assistantToolCalls(reasoning, calls));
                     }
 
@@ -173,6 +190,7 @@ public class AgentOrchestrator {
             checkpointService.saveSnapshot(current);
         }
 
+        log.info("=== [AGENT-END] thread={} status={} steps={}", current.threadId(), current.status(), current.step());
         return current;
     }
 

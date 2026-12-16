@@ -23,6 +23,11 @@ spring:
 server:
   port: 8080
 
+logging:
+  level:
+    # Cambia a DEBUG si quieres ver el payload JSON completo sin truncar en cada llamada al LLM
+    com.demo.agentic: INFO
+
 management:
   endpoints:
     web:

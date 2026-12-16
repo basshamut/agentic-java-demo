@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -46,6 +47,14 @@ class ScalarOpenApiTest {
                 .andExpect(content().string(containsString("Agentic Java Demo API")))
                 .andExpect(content().string(containsString("/api/agents/run")))
                 .andExpect(content().string(containsString("/api/multiagent/swarm")));
+
+        mockMvc.perform(get("/bootcamp"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/bootcamp/index.html"));
+
+        mockMvc.perform(get("/bootcamp/index.html"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("AI Agents Bootcamp")));
     }
 
     @Test

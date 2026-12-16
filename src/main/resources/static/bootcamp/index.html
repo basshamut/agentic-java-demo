@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Agents Bootcamp · Guía Interactiva Java 21 + Spring Boot</title>
+  <link rel="stylesheet" href="/bootcamp/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">JAVA 21 · SPRING BOOT</div>
+        <h1>AI Agents Bootcamp</h1>
+        <p class="brand-sub">Guía interactiva paso a paso (Día 1 + Día 2)</p>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Tu progreso</span>
+          <strong id="progress-pct">0%</strong>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-meta" id="progress-meta">0 de 10 sesiones completadas</div>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <div class="nav-group-label">General</div>
+        <button class="nav-item active" data-view="overview">
+          <span class="dot dot-accent"></span> Mapa del sistema &amp; inicio
+        </button>
+
+        <div class="nav-group-label">Día 1 · Construir el agente</div>
+        <button class="nav-item" data-view="d1s1"><span class="dot dot-d1"></span> D1·S1 Estado y FSM</button>
+        <button class="nav-item" data-view="d1s2"><span class="dot dot-d1"></span> D1·S2 Razonamiento (Planner+Judge)</button>
+        <button class="nav-item" data-view="d1s3"><span class="dot dot-d1"></span> D1·S3 Supervisión humana (HITL)</button>
+        <button class="nav-item" data-view="d1s4"><span class="dot dot-d1"></span> D1·S4 Multi-agente (Supervisor/Swarm)</button>
+        <button class="nav-item" data-view="d1s5"><span class="dot dot-d1"></span> D1·S5 Comunicación y handoffs</button>
+
+        <div class="nav-group-label">Día 2 · Listo para producción</div>
+        <button class="nav-item" data-view="d2s1"><span class="dot dot-d2"></span> D2·S1 Datos estructurados y MCP</button>
+        <button class="nav-item" data-view="d2s2"><span class="dot dot-d2"></span> D2·S2 Memoria y Time Travel</button>
+        <button class="nav-item" data-view="d2s3"><span class="dot dot-d2"></span> D2·S3 Modelos, Thinking y KV Cache</button>
+        <button class="nav-item" data-view="d2s4"><span class="dot dot-d2"></span> D2·S4 Observabilidad y Benchmarks</button>
+        <button class="nav-item" data-view="d2s5"><span class="dot dot-d2"></span> D2·S5 Seguridad, RBAC y Auditoría</button>
+
+        <div class="nav-group-label">Herramientas de estudio</div>
+        <button class="nav-item" data-view="symptoms"><span class="dot dot-warn"></span> Síntoma → Dónde mirar</button>
+        <button class="nav-item" data-view="checklist"><span class="dot dot-ok"></span> Checklist de producción (38)</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/scalar" target="_blank" class="quick-link">Abrir Scalar API ↗</a>
+        <a href="/h2-console" target="_blank" class="quick-link">Consola H2 ↗</a>
+        <div class="status-pill" id="api-status">
+          <span class="status-dot"></span> Comprobando API...
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div id="view-container" class="view-container"></div>
+    </main>
+  </div>
+
+  <script src="/bootcamp/app.js"></script>
+</body>
+</html>

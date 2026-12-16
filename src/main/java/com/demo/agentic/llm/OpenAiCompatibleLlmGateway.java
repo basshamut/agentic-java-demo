@@ -13,10 +13,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Cliente LLM compatible con el estándar OpenAI Chat Completions (/chat/completions).
@@ -24,6 +27,8 @@ import org.springframework.web.client.RestClient;
  */
 @Component("openAiCompatibleLlmGateway")
 public class OpenAiCompatibleLlmGateway implements LlmGateway {
+
+    private static final Logger log = LoggerFactory.getLogger(OpenAiCompatibleLlmGateway.class);
 
     private final LlmProperties properties;
     private final PromptPrefixManager prefixManager;
@@ -78,7 +83,7 @@ public class OpenAiCompatibleLlmGateway implements LlmGateway {
             body.put("tool_choice", "auto");
         }
 
-        JsonNode response = postChatCompletions(body);
+        JsonNode response = postChatCompletions(body, "decideNextStep", profile);
         JsonNode messageNode = response.path("choices").path(0).path("message");
         JsonNode toolCallsNode = messageNode.path("tool_calls");
         String content = messageNode.path("content").asText("");
@@ -124,7 +129,7 @@ public class OpenAiCompatibleLlmGateway implements LlmGateway {
         ));
         body.put("response_format", Map.of("type", "json_object"));
 
-        JsonNode response = postChatCompletions(body);
+        JsonNode response = postChatCompletions(body, "completeStructured", profile);
         String raw = response.path("choices").path(0).path("message").path("content").asText("{}");
         return sanitizeJsonOutput(raw);
     }
@@ -150,11 +155,17 @@ public class OpenAiCompatibleLlmGateway implements LlmGateway {
                         Map.of("role", "user", "content", userPrompt)
                 )
         );
-        JsonNode response = postChatCompletions(body);
+        JsonNode response = postChatCompletions(body, "completeText", profile);
         return response.path("choices").path(0).path("message").path("content").asText("");
     }
 
-    private JsonNode postChatCompletions(Map<String, Object> body) {
+    private JsonNode postChatCompletions(Map<String, Object> body, String operation, ModelProfile profile) {
+        long start = System.nanoTime();
+        String model = String.valueOf(body.get("model"));
+        String payloadJson = toJsonQuietly(body);
+        log.info(">>> [LLM-REQ] op={} model={} profile={} url={}/chat/completions payload={}",
+                operation, model, profile, properties.baseUrl(), truncate(payloadJson, 1200));
+
         var req = restClient.post()
                 .uri("/chat/completions")
                 .contentType(MediaType.APPLICATION_JSON);
@@ -163,12 +174,44 @@ public class OpenAiCompatibleLlmGateway implements LlmGateway {
             req = req.header("Authorization", "Bearer " + properties.apiKey());
         }
 
-        String raw = req.body(body).retrieve().body(String.class);
         try {
+            String raw = req.body(body).retrieve().body(String.class);
+            long ms = Math.max(1, (System.nanoTime() - start) / 1_000_000);
+            log.info("<<< [LLM-RES] op={} model={} latencyMs={} raw={}",
+                    operation, model, ms, truncate(raw, 1200));
             return objectMapper.readTree(raw);
-        } catch (Exception e) {
-            throw new IllegalStateException("No se pudo parsear la respuesta del LLM: " + raw, e);
+        } catch (RestClientResponseException ex) {
+            long ms = Math.max(1, (System.nanoTime() - start) / 1_000_000);
+            log.error("!!! [LLM-ERR] op={} model={} latencyMs={} httpStatus={} responseBody={}",
+                    operation, model, ms, ex.getStatusCode().value(), ex.getResponseBodyAsString());
+            throw ex;
+        } catch (Exception ex) {
+            long ms = Math.max(1, (System.nanoTime() - start) / 1_000_000);
+            log.error("!!! [LLM-ERR] op={} model={} latencyMs={} error={}: {}",
+                    operation, model, ms, ex.getClass().getSimpleName(), ex.getMessage(), ex);
+            if (ex instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            throw new IllegalStateException("Error invocando o parseando respuesta del LLM: " + ex.getMessage(), ex);
         }
+    }
+
+    private String toJsonQuietly(Object obj) {
+        try {
+            return objectMapper.writeValueAsString(obj);
+        } catch (Exception e) {
+            return String.valueOf(obj);
+        }
+    }
+
+    private String truncate(String text, int max) {
+        if (text == null) {
+            return "null";
+        }
+        if (log.isDebugEnabled() || text.length() <= max) {
+            return text;
+        }
+        return text.substring(0, max) + "... [truncado, activa logging.level.com.demo.agentic=DEBUG para verlo completo]";
     }
 
     private Map<String, Object> toApiMessage(Message msg) {

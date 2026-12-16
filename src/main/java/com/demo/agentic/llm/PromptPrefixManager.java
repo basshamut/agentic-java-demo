@@ -30,16 +30,14 @@ public class PromptPrefixManager {
     }
 
     public StablePrefix buildStablePrefix(List<AgentTool> orderedTools) {
-        StringBuilder sb = new StringBuilder(BASE_SYSTEM_PROMPT);
-        sb.append("\n\nHerramientas disponibles (ordenadas de forma determinista):\n");
+        StringBuilder promptSb = new StringBuilder(BASE_SYSTEM_PROMPT);
+        StringBuilder hashSb = new StringBuilder(BASE_SYSTEM_PROMPT);
+        promptSb.append("\n\nHerramientas disponibles (invócalas mediante tool calling, nunca escribiendo JSON en texto plano):\n");
         for (AgentTool tool : orderedTools) {
-            sb.append("- ").append(tool.name())
-                    .append(": ").append(tool.description())
-                    .append(" | schema=").append(tool.inputSchemaJson())
-                    .append("\n");
+            promptSb.append("- ").append(tool.name()).append(": ").append(tool.description()).append("\n");
+            hashSb.append("|").append(tool.name()).append(":").append(tool.inputSchemaJson());
         }
-        String fullPrefix = sb.toString();
-        return new StablePrefix(fullPrefix, sha256Short(fullPrefix));
+        return new StablePrefix(promptSb.toString(), sha256Short(hashSb.toString()));
     }
 
     private String sha256Short(String input) {

@@ -4,7 +4,8 @@ Implementación completa, didáctica y ejecutable en **Java 21 + Spring Boot** d
 
 Funciona **sin coste y sin API Key** mediante un `MockLlmGateway` determinista por defecto, y se conecta con **OpenAI, OpenRouter, Ollama local, Novita o Nebius** cambiando únicamente variables de entorno.
 
-> **Documentación de estudio en español incluida en `docs/`:**
+> **Documentación de estudio en español incluida:**
+> - **Web interactiva paso a paso:** `http://localhost:8080/bootcamp` (al arrancar la app; código en `src/main/resources/static/bootcamp/`).
 > - [`docs/CHEATSHEET_AGENTES.md`](docs/CHEATSHEET_AGENTES.md) — Traducción completa del Cheat Sheet oficial (las 10 sesiones, diagramas, tabla *Síntoma → Dónde mirar* y checklist de producción).
 > - [`docs/EJERCICIOS_APP_BOOTCAMP.md`](docs/EJERCICIOS_APP_BOOTCAMP.md) — Mapa del sistema y guía de los 11 laboratorios interactivos de la app del bootcamp mapeados a Java/Spring.
 > - [`docs/GUIA_BOOTCAMP.md`](docs/GUIA_BOOTCAMP.md) — Guía paso a paso con comandos `curl` y retos prácticos sobre esta API.
@@ -67,6 +68,7 @@ mvn spring-boot:run
 ```
 
 La API quedará disponible en `http://localhost:8080`:
+- **Web interactiva del Bootcamp (guía + laboratorios + progreso):** `http://localhost:8080/bootcamp`
 - **Interfaz interactiva Scalar:** `http://localhost:8080/scalar` (o directamente `http://localhost:8080/`)
 - **Esquema OpenAPI JSON:** `http://localhost:8080/v3/api-docs`
 - **Consola H2:** `http://localhost:8080/h2-console`

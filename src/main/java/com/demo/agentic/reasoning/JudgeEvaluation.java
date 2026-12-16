@@ -6,4 +6,7 @@ public record JudgeEvaluation(
         String feedback,
         boolean revisionNeeded
 ) {
+    public JudgeEvaluation {
+        feedback = (feedback == null || feedback.isBlank()) ? "Evaluación completada." : feedback;
+    }
 }

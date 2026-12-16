@@ -37,6 +37,11 @@ public class ScalarUiController {
         return "redirect:/scalar";
     }
 
+    @GetMapping("/bootcamp")
+    public String bootcampPortal() {
+        return "forward:/bootcamp/index.html";
+    }
+
     @GetMapping(value = "/scalar", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
     public String scalarUi() {
