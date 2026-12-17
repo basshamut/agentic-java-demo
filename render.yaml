@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
 # Blueprint opcional para desplegar en Render (https://render.com/docs/blueprint-spec)
 services:
   - type: web
