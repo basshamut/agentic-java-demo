@@ -21,7 +21,9 @@ spring:
       path: /h2-console
 
 server:
-  port: 8080
+  # Usa el puerto dinámico inyectado por Render (PORT) o 8080 en local
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
 
 logging:
   level:

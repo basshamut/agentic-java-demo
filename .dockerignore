@@ -1,0 +1,15 @@
+# No incluir build local ni secretos en la imagen Docker
+target/
+.env
+.git/
+.gitignore
+.idea/
+*.iml
+.DS_Store
+
+# Documentación y notas que no requiere el runtime
+docs/
+Info.txt
+README.md
+.env.example
+render.yaml

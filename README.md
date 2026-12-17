@@ -132,6 +132,19 @@ mvn spring-boot:run
 
 ---
 
+## Despliegue en Render
+
+El proyecto incluye `Dockerfile` (multi-stage JDK 21 → JRE 21 Alpine optimizado para 512 MB RAM), `.dockerignore` y Blueprint `render.yaml`:
+
+1. Sube el repositorio a GitHub/GitLab (`.env` está ignorado automáticamente por `.gitignore` y `.dockerignore`).
+2. En **Render** → **New +** → **Web Service** (o **Blueprint** para importar `render.yaml` automáticamente):
+   - **Runtime:** `Docker`
+   - **Health Check Path:** `/actuator/health`
+   - **Puerto:** gestionado automáticamente mediante la variable `PORT` de Render (`server.port: ${PORT:8080}`).
+3. Por defecto arrancará con `AGENTIC_LLM_PROVIDER=mock` (listo para usar `/bootcamp` y `/scalar` sin gastar créditos). Si quieres conectar **OpenRouter** u **OpenAI**, añade `AGENTIC_LLM_PROVIDER=openai-compatible`, `AGENTIC_LLM_BASE_URL` y `AGENTIC_LLM_API_KEY` en *Environment Variables* de Render.
+
+---
+
 ## Endpoints principales
 
 | Método | Ruta | Propósito |

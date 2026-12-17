@@ -1,0 +1,23 @@
+# Blueprint opcional para desplegar en Render (https://render.com/docs/blueprint-spec)
+services:
+  - type: web
+    name: agentic-java-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: AGENTIC_LLM_PROVIDER
+        value: mock
+      # Para activar un LLM real en Render (OpenRouter u OpenAI), cambia AGENTIC_LLM_PROVIDER
+      # a "openai-compatible" y añade tu API key desde el dashboard de Render:
+      # - key: AGENTIC_LLM_BASE_URL
+      #   value: https://openrouter.ai/api/v1
+      # - key: AGENTIC_LLM_API_KEY
+      #   sync: false
+      # - key: AGENTIC_LLM_FAST_MODEL
+      #   value: openai/gpt-4o-mini
+      # - key: AGENTIC_LLM_REASONING_MODEL
+      #   value: openai/o3-mini
+      # - key: AGENTIC_LLM_EXTRACTION_MODEL
+      #   value: openai/gpt-4o-mini
